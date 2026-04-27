@@ -15,7 +15,6 @@ import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-import com.pedropathing.ErrorCalculator;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.*;
 import com.pedropathing.math.*;
@@ -79,12 +78,13 @@ public class Tuning extends SelectableOpMode {
 
     @Override
     public void onSelect() {
-        if (follower == null) {
-            follower = Constants.createFollower(hardwareMap);
+        follower = Constants.createAutoFollower(hardwareMap);
+//        if (follower == null) {
+//            follower = Constants.createAutoFollower(hardwareMap);
             PanelsConfigurables.INSTANCE.refreshClass(this);
-        } else {
-            follower = Constants.createFollower(hardwareMap);
-        }
+//        } else {
+//            follower = Constants.createAutoFollower(hardwareMap);
+//        }
 
         follower.setStartingPose(new Pose());
 
@@ -1003,10 +1003,10 @@ class Line extends OpMode {
         draw();
 
         if (!follower.isBusy()) {
-            if (forward) {
+            if (forward && gamepad1.cross) {
                 forward = false;
                 follower.followPath(backwards);
-            } else {
+            } else if (!forward && gamepad1.triangle){
                 forward = true;
                 follower.followPath(forwards);
             }
