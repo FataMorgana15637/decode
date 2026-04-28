@@ -98,6 +98,7 @@ public class PidMotor {
     }
 
     public void setTarget(double target){
+        isOverridePower = true;
         this.target = target;
     }
 
@@ -105,7 +106,11 @@ public class PidMotor {
            seconderySwitch = customSwitch; // if true secondery
     }
 
+
+
     public void update(){
+        if (isOverridePower) return;
+
         PIDFController pidController;
         pidController = seconderySwitch? seconderyPidController : this.pidController;
             pidController.setP(p);
