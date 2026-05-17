@@ -78,12 +78,12 @@ public class Tuning extends SelectableOpMode {
 
     @Override
     public void onSelect() {
-        if (follower == null) {
-            follower = Constants.createFollower(hardwareMap);
+//        if (follower == null);
+            follower = Constants.createAutoFollower(hardwareMap);
             PanelsConfigurables.INSTANCE.refreshClass(this);
-        } else {
-            follower = Constants.createFollower(hardwareMap);
-        }
+//        } else {
+//            follower = Constants.createAutoFollower(hardwareMap);
+//        }
 
         follower.setStartingPose(new Pose());
 
