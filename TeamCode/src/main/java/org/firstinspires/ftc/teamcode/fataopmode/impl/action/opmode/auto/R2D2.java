@@ -89,6 +89,7 @@ public class R2D2 extends FataOpMode {
                 .waitUntil(() -> !drive().isFollowing())
                 .then(lazy(() -> AutoActions.yuri(new boolean[]{false, true, false})))// new boolean[] {false, true, false})))
                 .schedule();
+
     }
 
     public static class Paths {
