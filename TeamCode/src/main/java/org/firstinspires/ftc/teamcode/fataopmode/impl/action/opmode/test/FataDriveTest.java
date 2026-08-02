@@ -13,7 +13,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.
 //import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.*;
 //import com.pedropathing.follower.*;
 
-@Autonomous
+//@Autonomous
 public class FataDriveTest extends FataOpMode {
     public static double DISTANCE = 40;
     private boolean forward = true;

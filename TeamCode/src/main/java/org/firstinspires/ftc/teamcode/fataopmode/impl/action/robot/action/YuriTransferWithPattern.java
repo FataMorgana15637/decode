@@ -19,9 +19,10 @@ public class YuriTransferWithPattern extends SequentialActionListRunner {
                         .also(lazy(() -> BallyActions.setTarget(bally().order[0] == 0 ?
                                 BallyConstants.transferPosZero : bally().order[0] == 1 ?
                                 BallyConstants.transferPosOne : BallyConstants.transferPosTwo)))
+//                        .then(delay(1))
 //                        .then(IntakeActions.constansSpeed())
-                        .waitUntil(() -> bally().isAlmostInPosition(20) && yuri().isInVelocity())
-                        .then(BallyActions.setTransfer(BallyConstants.transferTransferSpeed))
+                        .waitUntil(() -> bally().isAlmostInPosition(10) && yuri().isInVelocity())
+                        .then(BallyActions.setTransfer(BallyConstants.transferTransferSpeed)).after(500)
                         .then(delay(50))
                         .then(lazy(() ->Actions.helper(bally().order[0] == 0 ?
                                 BallyColour.ZERO : bally().order[0] == 1 ?

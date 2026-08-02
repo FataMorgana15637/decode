@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 
-@Configurable
-@TeleOp
+//@Configurable
+//@TeleOp
 public class colorTest extends LinearOpMode {
     public static float gain = 60;
     private NormalizedColorSensor[] sensors;

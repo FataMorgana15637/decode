@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubs
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.GamepadFactory.button;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.action.IntakeActions.inhale;
 
-@TeleOp
+//@TeleOp
 public class see extends FataOpMode {
 
     @Override

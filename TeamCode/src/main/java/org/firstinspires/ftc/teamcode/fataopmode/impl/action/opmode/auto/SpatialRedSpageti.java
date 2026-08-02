@@ -26,7 +26,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachSubsystem.yuriach;
 
 @Configurable
-@Autonomous(name = "SpatialRedSpaghepti" , group = "auto")
+//@Autonomous(name = "SpatialRedSpaghepti" , group = "auto")
 public class SpatialRedSpageti extends FataOpMode {
     //   8.6 inc מהגב לאיסוף
 //   30.9 מהקצה לצד

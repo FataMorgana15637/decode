@@ -14,8 +14,8 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.Gamep
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubsystem.yuri;
 
-@Configurable
-@TeleOp
+//@Configurable
+//@TeleOp
 public class ShooterAndDrum extends FataOpMode {
     public static double drumSpeed = 0.8;
     @Override

@@ -20,7 +20,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.action.DriveActions.follow;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachSubsystem.yuriach;
 
-@Autonomous(name = "12auto", group = "Autonomous")
+//@Autonomous(name = "12auto", group = "Autonomous")
 @Configurable
 public class TAutoLove extends FataOpMode {
     private Paths paths;

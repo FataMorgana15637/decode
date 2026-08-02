@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.fataopmode.api.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
+
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 //import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.Lamlam.lamlam;
 
 public class FataOpMode extends LinearOpMode {
@@ -15,14 +18,15 @@ public class FataOpMode extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-      //  stage = OpModeStage.INIT;
-      //  FataMain.onOpModeInit(this);
+        stage = OpModeStage.INIT;
+        FataMain.onOpModeInit(this);
         onInit();
 
         while (!isStarted() && !isStopRequested()) {
             stage = OpModeStage.INIT_LOOP;
             FataMain.onOpModeInitLoop();
             onInitLoop();
+            FataMain.getTelemetry().update();
         }
 
         waitForStart();
@@ -36,16 +40,17 @@ public class FataOpMode extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested() && !endOpMode) {
             long ga = System.currentTimeMillis();
             stage = OpModeStage.PLAY_LOOP;
-//            FataMain.getTelemetry().addData("lamlamSeee", lamlam().see());
             FataMain.onOpModePlayLoop();
+            telemetry.addData("loop time" , System.currentTimeMillis() - ga);
             onPlayLoop();
-//            FataMain.getTelemetry().addData("loopTime", System.currentTimeMillis() - ga);
+            FataMain.getTelemetry().update();
         }
 
         stage = OpModeStage.STOP;
         onStop();
         FataMain.onOpModeStop();
     }
+
     protected void onInit() {}
 
     protected void onInitLoop() {}
@@ -53,7 +58,7 @@ public class FataOpMode extends LinearOpMode {
     protected void onGoGoGo() {}
 
     protected void onPlayLoop() {
-//        FataMain.poseHistory = drive().getPoseHistory();
+        FataMain.poseHistory = drive().getPoseHistory();
     }
 
     protected void onStop() {}

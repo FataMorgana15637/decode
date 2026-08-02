@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.fataopmode;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.util.PoseHistory;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -12,6 +13,8 @@ import org.firstinspires.ftc.teamcode.fataopmode.api.robot.FataRobot;
 import org.firstinspires.ftc.teamcode.fataopmode.api.robot.hardware.Drawing;
 import org.firstinspires.ftc.teamcode.fataopmode.api.util.MultipleTelemetry;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionScheduler;
+
+import java.util.List;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 
@@ -30,7 +33,7 @@ public class FataMain {
     }
 
     public static Telemetry getTelemetry() {
-        return PanelsTelemetry.INSTANCE.getFtcTelemetry();
+        return currentOpMode.telemetry;
     }
 
     public static Gamepad getGamepad1() {
@@ -65,16 +68,16 @@ public class FataMain {
         actionScheduler.clear();
 
         currentOpMode = opMode;
-//        currentOpMode.telemetry = new Pan(
-//                PanelsTelemetry.INSTANCE.getTelemetry(),
-//                currentOpMode.telemetry
-//        );
+        currentOpMode.telemetry = new MultipleTelemetry(
+                PanelsTelemetry.INSTANCE.getTelemetry().getWrapper(),
+                currentOpMode.telemetry
+        );
 
         robot.init();
     }
 
     public static void onOpModeInitLoop() {
-        PanelsTelemetry.INSTANCE.getTelemetry().update( currentOpMode.telemetry);
+        PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
     }
 
     public static void onOpModePlay() {
@@ -84,7 +87,7 @@ public class FataMain {
     public static void onOpModePlayLoop() {
         actionScheduler.run();
         robot.update();
-        PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
+//       PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
     }
 
     public static void onOpModeStop() {

@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.simply;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.Lamlam.lamlam;
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubsystem.yuri;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachConstants.*;
 
 public class YuriachSubsystem implements Subsystem {
@@ -23,10 +24,10 @@ public class YuriachSubsystem implements Subsystem {
 
     private YuriachSubsystem() {}
 
-    private boolean isEnabeld = false;
+    private boolean isEnabeld = true;
     private CRServo spinny;
     private CRServo spinnyTwo;
-    private DcMotorEx inhaler;
+    private DcMotorEx shooterTwo;
 //    private IMU imu;
 //    private double imuHeading = 0.0;
     private double turns = 0;
@@ -44,6 +45,9 @@ public class YuriachSubsystem implements Subsystem {
     private int revs = 0;
     private double minInBot = 0.0;
     private double maxInBot = 0.0;
+    double correctHeading = 0.0;
+    public double offset = 0.0;
+    private double botHeading;
 //    private YawPitchRollAngles yuriachOriantaions;
     public boolean lookForGoal = true;
 
@@ -61,9 +65,9 @@ public class YuriachSubsystem implements Subsystem {
     @Override
 
     public void hardwareInit() {
-        spinny = getCRServo("spinny", false);
-        spinnyTwo = getCRServo("spinnyTwo", false);
-        inhaler = getDcMotorEx("inhaler");
+        spinny = getCRServo("spinny", true);
+        spinnyTwo = getCRServo("spinnyTwo", true);
+        shooterTwo = getDcMotorEx("shooterTwo");
 
 //        imu = FataMain.getCurrentOpMode().hardwareMap.get(IMU.class, "imu");
 
@@ -86,22 +90,17 @@ public class YuriachSubsystem implements Subsystem {
     public void update() {
         updateRotaitons();
         headingUpdate().schedule();
+        FataMain.getTelemetry().addData("loo for goal", lookForGoal);
 
         if (FataMain.getCurrentOpMode().getType() == OpModeType.TELEOP || lookForGoal) {
             setTarget(() -> getDegreesToGoal(FataMain.getAllianceColor()));
         }
         else {
-//            setTarget(() -> FataMain.getAllianceColor() == AllianceColor.BLUE ?
-//                    (Math.toDegrees(Math.atan((Math.abs(145 - drive().getY()))/
-//                            (Math.abs(72 - drive().getX()))))) :
-//                    180 - (Math.toDegrees(Math.atan((Math.abs(145 - drive().getY()))/
-//                            (Math.abs(72 - drive().getX())))))
-//            );
             setTarget(() -> FataMain.getAllianceColor() == AllianceColor.BLUE ?
-                    (Math.toDegrees(Math.atan((Math.abs(145 - drive().getY()))/
-                            (Math.abs(72 - drive().getX()))))) :
-                    180 - (Math.toDegrees(Math.atan((Math.abs(145 - drive().getY()))/
-                            (Math.abs(72 - drive().getX())))))
+                    (Math.toDegrees(Math.atan((Math.abs(145 - yuri().getShooterPose().getY()))
+                    / (Math.abs(72 - yuri().getShooterPose().getX()))))) :
+                    180 - (Math.toDegrees(Math.atan((Math.abs(145 - yuri().getShooterPose().getY()))
+                            / (Math.abs(72 - yuri().getShooterPose().getX())))))
             );
         }
 
@@ -143,21 +142,14 @@ public class YuriachSubsystem implements Subsystem {
             imuPidfController.setD(imuD);
             imuPidfController.setF(imuF);
             imuPidfController.setTolerance(imuTolerance);
-//
-            minInBot = minDeg + (revs * 360);//Math.toDegrees(drive().pose.getHeading());
-            maxInBot = maxDeg + (revs * 360);//Math.toDegrees(drive().pose.getHeading());
 
+            botHeading = getWrappedBotHeading();
+            correctHeading = wrapAroundCalc(minDeg, maxDeg);
 
-
-            if (isFixing) {
-                lamlamOffset = lamlam().getYuriachError();
-            }
-
-            imuPidfController.setSetPoint(Range.clip((getTargetHeading() -(revs * 360)  - drive().getHeading()), minInBot, maxInBot));
-            if (lamlamOffset > 0.5 && isFixing) lamlamOffset += lamlamOffset;
+            imuPidfController.setSetPoint(correctHeading);
 //            FataMain.getTelemetry().addData("lamalm", lamlamOffset);
 //            FataMain.getTelemetry().addData("is fixing", isFixing);
-            FataMain.getTelemetry().addData("yuriach target", getTargetHeading() + revs*360);
+            FataMain.getTelemetry().addData("yuriach target", wrapAroundCalc(minDeg, maxDeg));
             FataMain.getTelemetry().addData("yruiach target with lamlam", getTargetHeading() + lamlamOffset);
             FataMain.getTelemetry().addData("revs", revs);
             FataMain.getTelemetry().addData("bot", Math.toDegrees(drive().getHeading()) + revs*360);
@@ -179,15 +171,45 @@ public class YuriachSubsystem implements Subsystem {
 
 
 //8192
-//            FataMain.getTelemetry().addData("is in psoition", Math.abs(imuPidfController.getPositionError()) < imuTolerance && lamlam().see());
-//            FataMain.getTelemetry().addData("getTargetHeading", getTargetHeading());
-////            FataMain.getTelemetry().addData("YuriachIMUTarget", targetHeading.get());
+            FataMain.getTelemetry().addData("is in psoition", Math.abs(imuPidfController.getPositionError()) < imuTolerance && lamlam().see());
+            FataMain.getTelemetry().addData("getTargetHeading", getTargetHeading());
+            FataMain.getTelemetry().addData("YuriachIMUTarget", targetHeading.get());
 //            FataMain.getTelemetry().addData("yuriach imu error", imuPidfController.getPositionError());
 //            FataMain.getTelemetry().addData("imuPos", imuHeading);
 //          FataMain.getTelemetry().addData("ImuUpdate", imuUpdate);
         });
     }
 
+    private double getWrappedBotHeading(){
+        return Math.toDegrees(drive().getHeading()) + revs * 360;
+    }
+
+    private double wrapAroundCalc(double min, double max){
+        double target = getTargetHeading() - getWrappedBotHeading();
+
+        target += 360.0 * Math.round((getCurrentHeading() - target)/ 360);
+//        double bestTarget = target;
+//
+        double bestTarget = Double.NaN;
+        double bestDistance = Double.POSITIVE_INFINITY;
+
+        for (int i = -1; i <=1; i++){
+            double candidate = target + i * 360.0;
+            if (candidate < min || candidate > max)
+                continue;
+            double distance = Math.abs(candidate - getCurrentHeading());
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestTarget = candidate;
+            }
+        }
+        if (Double.isNaN(bestTarget)){
+            bestTarget = (Math.abs(target - min) < Math.abs(target - max))?
+                    min: max;
+        }
+
+        return bestTarget;
+    }
 
     public void setTarget(Supplier<Double> targetHeading) {
         this.targetHeading = targetHeading;
@@ -204,12 +226,12 @@ public class YuriachSubsystem implements Subsystem {
 
     public double getCurrentHeading() {
 //        return deg + Math.toDegrees(drive().getPose().getHeading()) + revs * 360;
-        return deg + Math.toDegrees(drive().getHeading()) + revs * 360;
+        return deg;
 
     }
 
     public double getTurns() {
-        return -inhaler.getCurrentPosition();
+        return -shooterTwo.getCurrentPosition();
     }
 
     public double getDegreesToGoal(AllianceColor allianceColor) {
@@ -218,15 +240,19 @@ public class YuriachSubsystem implements Subsystem {
 //        }
 //        return (Math.toDegrees(Math.atan((Math.abs(redY - drive().getY()))/(Math.abs(redX - drive().getX())))));
         if (allianceColor == AllianceColor.BLUE) {
-            return 180 - (Math.toDegrees(Math.atan((Math.abs(blueY - drive().getY()))/(Math.abs(blueX - drive().getX())))));
+            return 180 - (Math.toDegrees(Math.atan((Math.abs(blueY - yuri().getShooterPose().getY()))
+                    / (Math.abs(blueX - yuri().getShooterPose().getX())))));
         }
-        return (Math.toDegrees(Math.atan((Math.abs(redY - drive().getY()))/(Math.abs(redX - drive().getX())))));
+        return (Math.toDegrees(Math.atan((Math.abs(redY - yuri().getShooterPose().getY()))
+                / (Math.abs(redX - yuri().getShooterPose().getX())))));
 
+
+//        return 120;
     }
 
     public void resetImu(){
-        inhaler.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        inhaler.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooterTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        shooterTwo.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void resetTarget(){

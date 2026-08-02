@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 
-@TeleOp
+//@TeleOp
 public class Yuri extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {

@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.simply;
 
-@Autonomous
+//@Autonomous
 public class gsrlzsrgmn extends FataOpMode {
     private Follower follower;
 

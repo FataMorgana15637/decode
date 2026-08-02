@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.FataOpMode;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 
-@TeleOp
+//@TeleOp
 public class followerTest extends FataOpMode {
     public static double DISTANCE = 40;
     private boolean forward = true;

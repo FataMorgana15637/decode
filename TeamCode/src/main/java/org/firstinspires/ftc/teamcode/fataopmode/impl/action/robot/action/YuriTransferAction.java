@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.action.BallyActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.enums.BallyColour;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.action.IntakeActions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions.YuriActions;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubsystem.yuri;
@@ -14,9 +15,11 @@ public class YuriTransferAction extends SequentialActionListRunner {
     YuriTransferAction() {
         super(
                 BallyActions.setTarget(BallyConstants.slotTwo)
+//                        .also(YuriActions.setVelocity(yuri().getCalcVelocity()))
                         .then(IntakeActions.constansSpeed())
                         .waitUntil(() -> bally().isAlmostInPosition(20) && yuri().isInVelocity())
                         .then(BallyActions.setTransfer(BallyConstants.transferTransferSpeed))
+                        .waitUntil(() -> yuri().isInVelocity())
                         .then(Actions.helper(BallyColour.ZERO))
 //                        .waitUntil(() -> yuri().isInVelocity())
 //                        .then(delay(250))

@@ -52,11 +52,7 @@ public class Lamlam implements Subsystem {
     @Override
     public void hardwareInit() {
         if (!isEnabled()) return;
-        if (FataMain.getAllianceColor() == AllianceColor.BLUE){
-            allianceColorPipeline = 6;
-        } else if (FataMain.getAllianceColor() == AllianceColor.RED) {
-            allianceColorPipeline = 5;
-        }
+
         lamlamCam = FataMain.getCurrentOpMode().hardwareMap.get(Limelight3A.class, "lamlam");
         if (lamlamCam.getStatus().getPipelineIndex() != allianceColorPipeline){
             lamlamCam.pipelineSwitch(allianceColorPipeline);
@@ -64,13 +60,17 @@ public class Lamlam implements Subsystem {
         lamlamCam.setPollRateHz(50);
 
         lamlamCam.start();
-
-
     }
 
 
     @Override
     public void opModeInit() {
+        if (FataMain.getAllianceColor() == AllianceColor.BLUE){
+            allianceColorPipeline = 6;
+        } else if (FataMain.getAllianceColor() == AllianceColor.RED) {
+            allianceColorPipeline = 5;
+        }
+
         if (FataMain.getCurrentOpMode().getType() == OpModeType.TELEOP){
             lamlamCam.pipelineSwitch(allianceColorPipeline);
         }
@@ -84,7 +84,7 @@ public class Lamlam implements Subsystem {
             yuriachUpdate(llResult).schedule();
             obiliskUpdate(llResult).schedule();
 //            botPoseUpdate(llResult).schedule();
-            telemetryUpdate().schedule();
+//            telemetryUpdate().schedule();
     }
 
     @Override

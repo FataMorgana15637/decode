@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.fataopmode.api.robot;
 
 //import com.roboctopi.cuttlefishftcbridge.devices.CuttleRevHub;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.roboctopi.cuttlefishftcbridge.devices.CuttleRevHub;
 import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
 import org.firstinspires.ftc.teamcode.fataopmode.api.robot.hardware.Subsystem;
@@ -30,8 +31,12 @@ public class FataRobot {
     };
 
     private CuttleRevHub controlHub, expansionHub;
+    private List<LynxModule> allHubs;
 
     public void init() {
+
+        allHubs = FataMain.getCurrentOpMode().hardwareMap.getAll(LynxModule.class);
+
         controlHub = new CuttleRevHub(
                 FataMain.getCurrentOpMode().hardwareMap,
                 "Control Hub"
@@ -41,6 +46,11 @@ public class FataRobot {
                 FataMain.getCurrentOpMode().hardwareMap,
                 "Expansion Hub 2"
         );
+
+        for (LynxModule hub : allHubs){
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+
 
         for (Subsystem s : subsystems)
             if (s.isEnabled()) {

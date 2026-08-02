@@ -11,8 +11,8 @@ import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions.
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.delay;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.GamepadFactory.button;
 
-@Configurable
-@TeleOp
+//@Configurable
+//@TeleOp
 
 public class dbfbfs extends FataOpMode {
 public static double p = 0;

@@ -1,0 +1,16 @@
+package org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.action;
+
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.list.SequentialActionListRunner;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyConstants;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.action.BallyActions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.enums.BallyColour;
+
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
+
+public class YuriTransferAccureateAction extends SequentialActionListRunner {
+    YuriTransferAccureateAction(BallyColour ballyColour) {
+        super(
+                BallyActions.setTarget(ballyColour.placeForYuri)
+                        .waitUntil(() -> bally().isAlmostInPosition(BallyConstants.accurateSHooterError)));
+    }
+}

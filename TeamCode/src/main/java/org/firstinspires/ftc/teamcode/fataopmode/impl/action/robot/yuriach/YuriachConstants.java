@@ -4,7 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 
 @Configurable
 public class YuriachConstants {
-    public static double imuP = 0.02 , imuI = 0.1, imuD = 0.0008, imuF = 0.0;
+    public static double imuP = 0.02 , imuI = 0.15 , imuD = 0.0008, imuF = 0.0;
 
     public static int leftLimit = 100;
     public static int rightLimit = -100;
@@ -16,12 +16,13 @@ public class YuriachConstants {
     public static double distanceTolorance = 0.0;
     public static double angleVelocityMultiplier = 0.0;
 
-    public static double maxDeg = 35;
-    public static double minDeg = -255;
+    public static double maxDeg = 248;
+    public static double minDeg = -30;
 
     public static double maxPower = 1;
 
-    public static double blueX = 12, blueY = 135, redX = 132, redY = 135;
+    public static double blueX = 3, blueY = 141, redX = 141, redY = 141;
 
     public static double imuLamlamTolerance = 4;
 }
+

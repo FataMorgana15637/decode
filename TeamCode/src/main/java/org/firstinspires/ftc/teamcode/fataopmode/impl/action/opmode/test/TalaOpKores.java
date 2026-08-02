@@ -12,7 +12,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.Actio
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.GamepadFactory.button;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 
-@TeleOp
+//@TeleOp
 public class TalaOpKores extends LinearOpMode {
 
         boolean autoDrive = false;

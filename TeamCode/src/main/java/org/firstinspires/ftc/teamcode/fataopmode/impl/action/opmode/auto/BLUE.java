@@ -27,7 +27,6 @@ public class BLUE extends FataOpMode {
         drive().setPose(new Pose(57,8,Math.toRadians(90)));
 
         paths = new Paths(drive().secretAutoFunk()); // Build paths
-
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 
-@TeleOp
+//@TeleOp
 public class Adrive extends LinearOpMode {
 
     private DcMotor frontLeftMotor;

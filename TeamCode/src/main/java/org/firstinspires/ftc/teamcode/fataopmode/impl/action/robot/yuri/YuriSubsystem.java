@@ -6,7 +6,6 @@ import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
 import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.util.Range;
-import com.sun.tools.javac.code.Attribute;
 import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
 import org.firstinspires.ftc.teamcode.fataopmode.api.action.Action;
 import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.AllianceColor;
@@ -14,9 +13,6 @@ import org.firstinspires.ftc.teamcode.fataopmode.api.robot.hardware.Subsystem;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.LamlamConstents;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachConstants;
 
-import java.sql.Array;
-import java.util.Arrays;
-import java.util.List;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.simply;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
@@ -39,13 +35,23 @@ public class YuriSubsystem implements Subsystem {
 
     PIDFController littlePidfController = new PIDFController(
             lilP,
-
-
-
-
-+            lilI,
+            lilI,
             lilD,
             lilF
+    );
+
+    PIDFController farBigPidController = new PIDFController(
+            farBigP,
+            farBigI,
+            farBigD,
+            farBigF
+    );
+
+    PIDFController farLittlePidContreller = new PIDFController(
+            farLilP,
+            farLilI,
+            farLilD,
+            farLilF
     );
 
     private double current = 0;
@@ -71,8 +77,11 @@ public class YuriSubsystem implements Subsystem {
     private double calcHood = 0.0;
     private double calcVelocity = 0.0;
     private Pose shooterPose = new Pose(0,0,0);
+    private boolean far = false;
 
     private Vector shooterToGoalVector = new Vector();
+
+    private YuriMode currentMode = YuriMode.MANUEL;
 
 
 //    public ExtrapolationMap extrapolationMap = new ExtrapolationMap()
@@ -104,13 +113,21 @@ public class YuriSubsystem implements Subsystem {
 
     @Override
     public void opModeInit()  {
-
+        shooter.setPower(0);
+        shooterTwo.setPower(0);
+        target = 0;
     }
 
     @Override
     public void update() {
+        if (currentMode == YuriMode.AUTO){
+            setVelocityTarget(getCalcVelocity());
+            setHoodPos(HoodPos.AUTO);
+        }
+
         hoodUpdate().schedule();
         motorUpdate().schedule();
+
         shooterPose = getShooterPose();
 
         shooterToGoalVector.setOrthogonalComponents(FataMain.getGoalPos().getX() - shooterPose.getX(), FataMain.getGoalPos().getY() - shooterPose.getY());
@@ -120,8 +137,8 @@ public class YuriSubsystem implements Subsystem {
 
         calcHood = calcHoodAngle(goalDist);
         calcVelocity = calcMotorVelocity(goalDist);
-        FataMain.getTelemetry().addData("auto velocity", calcHood);
-        FataMain.getTelemetry().addData("auto hood", calcVelocity);
+//        FataMain.getTelemetry().addData("auto velocity", calcHood);
+//        FataMain.getTelemetry().addData("auto hood", calcVelocity);
 //        FataMain.getTelemetry().addData("rpm", p/28*60);
 //        FataMain.getTelemetry().addData("calc", 0.0000043337 * Math.pow(goalDist, 3) - 0.00562219 * Math.pow(goalDist, 2) + 6.22724 * goalDist + 1311.97387);
     }
@@ -136,7 +153,7 @@ public class YuriSubsystem implements Subsystem {
 
     private Action hoodUpdate() {
         return simply(() -> {
-       //     hood.setPosition(Range.clip(hoodDebug == -1 ? hoodPos.pos.get() : hoodDebug, hoodMinTicks, hoodMaxTicks));
+            hood.setPosition(Range.clip(hoodDebug == -1 ? hoodPos.pos.get() : hoodDebug, hoodMinTicks, hoodMaxTicks));
 //            FataMain.getTelemetry().addData("hoodTarget")
         });
     }
@@ -161,8 +178,24 @@ public class YuriSubsystem implements Subsystem {
             littlePidfController.setTolerance(lilTolerance);
             littlePidfController.setSetPoint(target);
 
+
+            farLittlePidContreller.setP(farLilP);
+            farLittlePidContreller.setI(farLilI);
+            farLittlePidContreller.setD(farLilD);
+            farLittlePidContreller.setF(farLilF);
+            farLittlePidContreller.setTolerance(farLilTolerance);
+            farLittlePidContreller.setSetPoint(target);
+
+            farBigPidController.setP(farBigP);
+            farBigPidController.setI(farBigI);
+            farBigPidController.setD(farBigD);
+            farBigPidController.setF(farBigF);
+            farBigPidController.setTolerance(farBigTolerance);
+            farBigPidController.setSetPoint(target);
+
             current = shooter.getVelocity();
             lilPid = Math.abs(target - current) < YuriConstants.maxError;
+            far = goalDist > 120;
 //            lilPid = true;
 
 
@@ -171,17 +204,23 @@ public class YuriSubsystem implements Subsystem {
             bigUpdate = Math.abs(bigPidfController.getPositionError()) > BigTolerance ? bigUpdate : 0.0;
 
             double lilUpdate = littlePidfController.calculate(current);
-//            lilUpdate = Math.abs(littlePidfController.getPositionError()) > lilTolerance ? lilUpdate : 0.0;
 
-            shooter.setPower(lilPid ? lilUpdate : bigUpdate);
-            shooterTwo.setPower(lilPid ? lilUpdate : bigUpdate);
+            double farLilUpdate = farLittlePidContreller.calculate(current);
+            double farBigUpdate = farBigPidController.calculate(current);
 
-//            FataMain.getTelemetry().addData("yuriBigUpdate", bigUpdate);
-//            FataMain.getTelemetry().addData("yuriLILUpdate", lilUpdate);
+            double closeUpdate = lilPid ? lilUpdate : bigUpdate;
+            double farUpdate = lilPid ? farLilUpdate : farBigUpdate;
+
+            double power = far? farUpdate : closeUpdate;
+            shooter.setPower(power);
+            shooterTwo.setPower(power);
+
+            FataMain.getTelemetry().addData("yuriBigUpdate", bigUpdate);
+            FataMain.getTelemetry().addData("yuriLILUpdate", lilUpdate);
             FataMain.getTelemetry().addData("yuriCurrentVelocity", current);
             FataMain.getTelemetry().addData("yuriTarget", target);
-            FataMain.getTelemetry().addData("is ready", yuri().isInVelocity());
-            FataMain.getTelemetry().addData("is in positon", littlePidfController.getPositionError());
+//            FataMain.getTelemetry().addData("is ready", yuri().isInVelocity());
+//            FataMain.getTelemetry().addData("is in positon", littlePidfController.getPositionError());
             FataMain.getTelemetry().addData("is little", lilPid);
         });
     }
@@ -198,19 +237,29 @@ public class YuriSubsystem implements Subsystem {
         return target;
     }
 
+    public void setMode(YuriMode mode){
+        currentMode = mode;
+    }
+
     public void setVelocityTarget(double target) {
         this.target = target;
     }
 
     public boolean isInVelocity() {
-        boolean near = goalDist < 105;
+        boolean near = goalDist < 120;
         return Math.abs(littlePidfController.getPositionError()) <= (near ? shootToleranceNear : shootToleranceFar);
+    }
+
+    public boolean isInVelocity(double velocity){
+        return Math.abs(velocity - shooter.getVelocity()) < lilTolerance;
     }
     public boolean isALmostInVelocity(double tolerance){
         return   Math.abs(littlePidfController.getPositionError()) >= tolerance;
     }
 
-    private Pose getShooterPose(){
+
+
+    public Pose getShooterPose(){
         double theta = drive().getHeading(); //drive().getHeading();
         double x = drive().getX() - LamlamConstents.left * Math.sin(theta);
         double y = drive().getY() + LamlamConstents.left * Math.cos(theta);
@@ -227,54 +276,80 @@ public class YuriSubsystem implements Subsystem {
     private double calcMotorVelocity(double goalDist){
 //        return FataMain.getAllianceColor() == AllianceColor.BLUE?
         //Range.clip(-0.25974 * Math.pow(goalDist, 2)+37.79221* goalDist + 438.96104 , 0, 2500):
-        double clippedDist = Range.clip(goalDist, 41.1, 99);
+//        double clippedDist = Range.clip(goalDist, 41.1, 99);
         InterpLUT interpLUTFar = new InterpLUT();
-        interpLUTFar.add(120.5, 2100);
-        interpLUTFar.add(127, 2150);
-        interpLUTFar.add(137, 2200);
-        interpLUTFar.add(145, 2250);
-        interpLUTFar.add(153.7, 2300);
+        interpLUTFar.add(125, 1920);
+        interpLUTFar.add(130, 1935);
+        interpLUTFar.add(140, 1980);
+        interpLUTFar.add(150, 2120);
+        interpLUTFar.add(160, 2200);
         interpLUTFar.createLUT();
 
         InterpLUT interpLUTClose = new InterpLUT();
-        interpLUTClose.add(40, 1400);
-        interpLUTClose.add(47, 1500);
-        interpLUTClose.add(53, 1550);
-        interpLUTClose.add(60, 1550);
-        interpLUTClose.add(71, 1550);
-        interpLUTClose.add(80, 1550);
+        interpLUTClose.add(51, 1470);
+        interpLUTClose.add(68, 1480);
+        interpLUTClose.add(75, 1590);
+        interpLUTClose.add(88.5, 1650);
+        interpLUTClose.add(97, 1700);
+        interpLUTClose.add(113, 1800);
         interpLUTClose.createLUT();
 
+        InterpLUT blueInterpLUTClose = new InterpLUT();
+        blueInterpLUTClose.add(51, 1470);
+        blueInterpLUTClose.add(68, 1480);
+        blueInterpLUTClose.add(75, 1590);
+        blueInterpLUTClose.add(81.2, 1620);
+        blueInterpLUTClose.add(88.5, 1650);
+        blueInterpLUTClose.add(97, 1850);
+        blueInterpLUTClose.add(113, 1850);
+        blueInterpLUTClose.createLUT();
+
+        InterpLUT actualClose = FataMain.getAllianceColor() == AllianceColor.RED? interpLUTClose : blueInterpLUTClose;
 //
-        return Range.clip(goalDist > 105 ?
-                interpLUTFar.get(Range.clip(goalDist, farMinDist ,farMaxDist)) :
-                interpLUTClose.get(Range.clip(goalDist, 40.1 ,79.9)), 0, 2300);
+        double power = Range.clip(goalDist > 120? interpLUTFar.get(Range.clip(goalDist, farMinDist, farMaxDist))
+                : actualClose.get(Range.clip(goalDist, 51.1, 112.9)), 0, 2300);
+        return power;
     }
 
     private double calcHoodAngle(double goalDist){
         InterpLUT interpLUTFar;
         interpLUTFar = new InterpLUT();
-        interpLUTFar.add(120.5, 0.46);
-        interpLUTFar.add(127, 0.44);
-        interpLUTFar.add(137, 0.44);
-        interpLUTFar.add(145, 0.44);
-        interpLUTFar.add(153.7, 0.44);
+        interpLUTFar.add(125, 0.33);
+        interpLUTFar.add(130, 0.32);
+        interpLUTFar.add(140, 0.315);
+        interpLUTFar.add(150, 0.315);
+        interpLUTFar.add(160, 0.32);
         interpLUTFar.createLUT();
 
         InterpLUT interpLUTClose;
         interpLUTClose = new InterpLUT();
-        interpLUTClose.add(40, 0.2);
-        interpLUTClose.add(47, 0.3);
-        interpLUTClose.add(53, 0.33);
-        interpLUTClose.add(60, 0.33);
-        interpLUTClose.add(71, 0.33);
-        interpLUTClose.add(80, 0.33);
+        interpLUTClose.add(51, 0.2);
+        interpLUTClose.add(68, 0.23);
+        interpLUTClose.add(75, 0.31);
+        interpLUTClose.add(88.5, 0.32);
+        interpLUTClose.add(97, 0.325);
+        interpLUTClose.add(113, 0.33);
         interpLUTClose.createLUT();
 
-        return Range.clip(goalDist > 105 ?
-                interpLUTFar.get(Range.clip(goalDist, farMinDist ,farMaxDist)) :
-                interpLUTClose.get(Range.clip(goalDist, 40.1 ,79.9)),
-                hoodMinTicks, hoodMaxTicks);
+
+        InterpLUT blueInterpLUTClose;
+        blueInterpLUTClose = new InterpLUT();
+        blueInterpLUTClose.add(51, 0.2);
+        blueInterpLUTClose.add(68, 0.23);
+        blueInterpLUTClose.add(75, 0.31);
+        blueInterpLUTClose.add(81.2, 0.31);
+        blueInterpLUTClose.add(88.5, 0.32);
+        blueInterpLUTClose.add(97, 0.32);
+        blueInterpLUTClose.add(113, 0.32);
+        blueInterpLUTClose.createLUT();
+
+
+        InterpLUT actualClose = FataMain.getAllianceColor() == AllianceColor.RED? interpLUTClose : blueInterpLUTClose;
+//
+        double power = Range.clip(goalDist > 120? interpLUTFar.get(Range.clip(goalDist, farMinDist, farMaxDist))
+                : actualClose.get(Range.clip(goalDist, 51.1, 112.9)), 0, 2300);
+
+        return power;
     }
     public double getCalcHood(){
         return calcHood;
@@ -289,6 +364,7 @@ public class YuriSubsystem implements Subsystem {
         shooterTwo.setPower(power);
 
     }
+
 
     public double getGoalDist(){
         return goalDist;

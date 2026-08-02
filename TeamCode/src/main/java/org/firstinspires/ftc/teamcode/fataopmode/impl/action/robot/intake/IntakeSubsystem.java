@@ -23,7 +23,7 @@ public class IntakeSubsystem implements Subsystem {
 
     DcMotorEx inhaler;
     private Supplier<Double> power = () -> 0.0;
-    boolean isEnable = false;
+    boolean isEnable = true;
     public static double inhalPower = 1.0;
 
     @Override
@@ -45,7 +45,7 @@ public class IntakeSubsystem implements Subsystem {
         if (!isEnabled()) return;
 
         motorUpdate().schedule();
-        FataMain.getTelemetry().addData("intakeTarget", power.get());
+//        FataMain.getTelemetry().addData("intakeTarget", power.get());
     }
 
     @Override

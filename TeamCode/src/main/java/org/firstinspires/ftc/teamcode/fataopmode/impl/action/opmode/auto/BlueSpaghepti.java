@@ -15,11 +15,12 @@ import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.action.BallyActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.IntakeConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.action.IntakeActions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.actions.LamlamActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions.YuriActions;
 
-import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.lazy;
-import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.simply;
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.*;
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.await;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.action.DriveActions.follow;
@@ -27,7 +28,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachSubsystem.yuriach;
 
 @Configurable
-@Autonomous(name = "BlueSpaghepti" , group = "auto")
+@Autonomous(name = "BlueSpagheptiILoveYagelMom" , group = "auto")
 public class BlueSpaghepti extends FataOpMode {
 //   8.6 inc מהגב לאיסוף
 //   30.9 מהקצה לצד
@@ -37,6 +38,7 @@ public class BlueSpaghepti extends FataOpMode {
     protected void onInit() {
         bally().resetEncoder();
         yuriach().resetImu();
+        FataMain.setAllianceColor(AllianceColor.BLUE);
     }
 
     @Override
@@ -53,19 +55,25 @@ public class BlueSpaghepti extends FataOpMode {
         paths = new Paths(drive().secretAutoFunk());
         yuriach().resetImu();
         bally().resetEncoder();
-        yuriach().lookForGoal = true;
+//        yuriach().lookForGoal = true;
 
         simply(() -> {
-            yuriach().lookForGoal = false;
+//            yuriach().lookForGoal = false;
+            lamlam().changePipeline(0);
         })
                 .then(follow(paths.getPattern))
                 .waitUntil(() -> !drive().isFollowing())
 
+                .then(delay(500))
+                .then(await(() -> lamlam().see()).timeout(1000))
+                .then(lazy(() -> simply(() -> bally().setFildPattern(lamlam().getFieldArray()))))
+                .then(LamlamActions.ChangePipeline(6))
+
                 .then(follow(paths.firstShoot))
-                .then(IntakeActions.constansSpeed()
-                .then(YuriActions.setVelocity(YuriConstants.constantVelocity)))
+                .then(IntakeActions.constansSpeed())
+                .then(YuriActions.setVelocity(YuriConstants.constantVelocity))
                 .waitUntil(() -> !drive().isFollowing())
-                .then(lazy(() -> AutoActions.yuri(new  boolean[] {true, false, false})))//new boolean[] {false ,true ,false})))
+                .then(lazy(() -> AutoActions.yuri(new  boolean[] {true, false, false}))) //new boolean[] {false ,true ,false})))
 
                 .then(simply(() -> IntakeConstants.intakeActionStop = false))
                 .then(follow(paths.Intake1))
@@ -102,7 +110,9 @@ public class BlueSpaghepti extends FataOpMode {
         super.onPlayLoop();
         FataMain.drawCurrent();
         FataMain.getTelemetry().addData("is besy", drive().isFollowing());
+        FataMain.getTelemetry().addData("alliance colour", FataMain.getAllianceColor());
         FataMain.getTelemetry().addData("cordenetSystem", drive().getPose().getCoordinateSystem());
+        FataMain.getTelemetry().update();
     }
 
     public static class Paths {

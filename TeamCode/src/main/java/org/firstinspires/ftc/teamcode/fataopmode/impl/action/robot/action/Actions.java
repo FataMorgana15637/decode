@@ -26,6 +26,14 @@ public class Actions {
         return new  YuriTransferHelperAction(ballyColour);
     }
 
+    public static Action accureate(BallyColour ballyColour) {
+        return new YuriTransferAccureateAction(ballyColour);
+    }
+
+    public static Action yuriTransferAccurateAction(){
+        return new LazyAction(() -> new yuriAccurate());
+    }
+
     public static Action stoppppp() {
         return new StopppppAction();
     }

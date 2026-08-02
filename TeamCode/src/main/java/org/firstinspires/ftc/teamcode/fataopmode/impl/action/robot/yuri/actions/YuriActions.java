@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions
 
 import org.firstinspires.ftc.teamcode.fataopmode.api.action.Action;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.HoodPos;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriMode;
 
 public class YuriActions {
 
@@ -16,4 +17,6 @@ public class YuriActions {
     public static Action setHood(HoodPos hoodPos) {
         return new YuriChangeHoodAction(hoodPos);
     }
+
+    public static Action setMode(YuriMode mode) {return new YuriChangeModeAction(mode); }
 }

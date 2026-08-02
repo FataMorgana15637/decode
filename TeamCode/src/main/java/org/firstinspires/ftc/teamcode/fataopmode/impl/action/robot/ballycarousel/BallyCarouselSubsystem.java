@@ -20,7 +20,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballyc
 @Configurable
 public class BallyCarouselSubsystem implements Subsystem {
     private static final BallyCarouselSubsystem ballyCarouselSubsystem = new BallyCarouselSubsystem();
-    private boolean isEnabled = false;
+    private boolean isEnabled = true;
 
     public static BallyCarouselSubsystem bally() {
         return ballyCarouselSubsystem;
@@ -57,7 +57,7 @@ public class BallyCarouselSubsystem implements Subsystem {
 
     private boolean lazor_output = false;
     private int realGreen = 0;
-    private boolean[] fildPattern = new boolean[] {false,false,true};
+    private boolean[] fildPattern = new boolean[] {true,false,false};
     public int[] order = new int[] {2, 1, 0};
     public boolean[] onRobot = new boolean[] {false, false, false};
     private double error;
@@ -89,13 +89,13 @@ public class BallyCarouselSubsystem implements Subsystem {
 //        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
           lazorDigital = FataMain.getRobot().getControlHub().getDigital(0);
-          lazorDigitalTwo = FataMain.getRobot().getControlHub().getDigital(2);
+          lazorDigitalTwo = FataMain.getRobot().getControlHub().getDigital(4);
 
-        colorSensor = getSnesor("colorSensor");
+        colorSensor = getSnesor("colorSensor", false);
         BallySlots.ZERO.setSensor(colorSensor);
-        secondery = getSnesor("secondery");
+        secondery = getSnesor("secondery", false);
         BallySlots.ONE.setSensor(secondery);
-        thirdery = getSnesor("thirdery");
+        thirdery = getSnesor("thirdery", false);
         BallySlots.TWO.setSensor(thirdery);
 
         colorSensor.setGain(60);
@@ -126,6 +126,7 @@ public class BallyCarouselSubsystem implements Subsystem {
         FataMain.getTelemetry().addData("drum pos", getCurrentTurn());
         FataMain.getTelemetry().addData("drum deg" , drumToDegrees(getCurrentTurn()));
         FataMain.getTelemetry().update();
+        transferSpeed = 0;
     }
 
     @Override
@@ -230,14 +231,16 @@ public class BallyCarouselSubsystem implements Subsystem {
 
     private Action telemntryUpdate() {
         return simply(() -> {
-//            FataMain.getTelemetry().addData("beam One", !lazorDigitalTwo.getState());
-//            FataMain.getTelemetry().addData("beam two", !lazorDigital.getState());
+            FataMain.getTelemetry().addData("isForward", transfer.getVelocity() > 0);
+
+            FataMain.getTelemetry().addData("beam One", !lazorDigitalTwo.getState());
+            FataMain.getTelemetry().addData("beam two", !lazorDigital.getState());
 //            FataMain.getTelemetry().addData("realGreen", realGreen);
 //            FataMain.getTelemetry().addData("drumTurns", getCurrentTurn());
-//            FataMain.getTelemetry().addData("drumDegrees", currentDegrees);
+            FataMain.getTelemetry().addData("drumDegrees", currentDegrees);
             FataMain.getTelemetry().addData("fild", Arrays.toString(fildPattern));
             FataMain.getTelemetry().addData("order", Arrays.toString(order));
-            FataMain.getTelemetry().addData("onRobot", Arrays.toString(onRobot));
+//            FataMain.getTelemetry().addData("onRobot", Arrays.toString(onRobot));
             FataMain.getTelemetry().addData("see", isSeeing());
 //            FataMain.getTelemetry().addData("drumCurrentINIntake", currentInInkate);
 //            FataMain.getTelemetry().addData("drumCurrentINOne", currentInOne);
@@ -245,16 +248,17 @@ public class BallyCarouselSubsystem implements Subsystem {
 //            FataMain.getTelemetry().addData("drumIsFull", currentSlot == null ? "null" : currentSlot.isFull());
 //            FataMain.getTelemetry().addData("drumCurrent mode", currentMode);
 //            FataMain.getTelemetry().addData("drumIsManuale", isManuale);
-            FataMain.getTelemetry().addData("drumi6InPotion", isInPosition());
-//            FataMain.getTelemetry().addData("drumIsAlmostInPosition", isAlmostInPosition(50));
+//            FataMain.getTelemetry().addData("drumi6InPotion", isInPosition());
+//            FataMain.getTelemetry().addData("drumIsAlmostInPosition", isAlmostInPosition(intakeTolarence));
 //            FataMain.getTelemetry().addData("drumGetEmptyCell", getEmptyCell());
-
+//            FataMain.getTelemetry().addData("nextEmpty", getEmptyCell());
+//
             FataMain.getTelemetry().addData("slot 0 color", BallySlots.ZERO.isPurple() ?
                     "purple" : (BallySlots.ZERO.isGreen() ? "green" : "empty"));
-
+//
             FataMain.getTelemetry().addData("slot 1 color", BallySlots.ONE.isPurple() ?
                     "purple" : (BallySlots.ONE.isGreen() ? "green" : "empty"));
-//
+
             FataMain.getTelemetry().addData("slot 2 color", BallySlots.TWO.isPurple() ?
                     "purple" : (BallySlots.TWO.isGreen() ? "green" : "empty"));
 //            FataMain.getTelemetry().addData("tru slot zero", BallySlots.ZERO.isPurple());
@@ -267,7 +271,8 @@ public class BallyCarouselSubsystem implements Subsystem {
             FataMain.getTelemetry().addData("slot1 full", BallyColour.ONE.isFull());
             FataMain.getTelemetry().addData("slot2 full", BallyColour.TWO.isFull());
             FataMain.getTelemetry().addData("drumCurrent target", target);
-//            FataMain.getTelemetry().addData("drum real target", realTarget);
+            FataMain.getTelemetry().addData("drum real target", realTarget);
+            FataMain.getTelemetry().addData("closest", returnClosest(target));
 //            FataMain.getTe
 //            lemetry().addData("drum error", error);
 //            FataMain.getTelemetry().addData("drum error plus", errorPlus);
@@ -276,8 +281,8 @@ public class BallyCarouselSubsystem implements Subsystem {
 //            FataMain.getTelemetry().addData("drum gh", gh);
 //            if (currentSlot != null) {FataMain.getTelemetry().addData("is full", currentSlot.isFull());}
     //        FataMain.getTelemetry().addData("transfer power",transferSpeed);
-            FataMain.getTelemetry().addData("bimBrake" , lazor_output);
-            FataMain.getTelemetry().addData("drumCurrentDegNormal", currentDegrees % 360);
+//            FataMain.getTelemetry().addData("bimBrake" , lazor_output);
+//            FataMain.getTelemetry().addData("drumCurrentDegNormal", currentDegrees % 360);
         });
     }
 
@@ -418,6 +423,7 @@ public class BallyCarouselSubsystem implements Subsystem {
         min = Math.min(gh, error);
 
         if (min == errorMinos) {
+
             return realTarget + 360;
         }
 

@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
 import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.AllianceColor;
 import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.FataOpMode;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.action.Actions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.action.BallyActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.enums.CarouselMode;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.IntakeConstants;
@@ -32,10 +33,13 @@ public class yuriPIDtest extends FataOpMode {
 //        FataMain.setAllianceColor(AllianceColor.BLUE);
         yuriach().lookForGoal = true;
 
+
     }
     protected void onGoGoGo(){
-        drive().setPose(new Pose(30.9, 135.4, Math.toRadians(-90)));
-        FataMain.setAllianceColor(AllianceColor.BLUE);
+        yuriach().lookForGoal = true;
+        drive().setPose(drive().getLastPos());
+//        drive().setPose(new Pose(30.9,135.4,Math.toRadians(-90)).mirror());
+//        FataMain.setAllianceColor(AllianceColor.RED);
 //        FataMain.setAllianceColor(AllianceColor.RED);
 //        drive().setPose(new Pose(30.9,135.4,Math.toRadians(-90)).mirror());//(19, 121, Math.toRadians(143)));
 //        yuriach().resetImu();
@@ -83,8 +87,24 @@ public class yuriPIDtest extends FataOpMode {
                 ).create().schedule();
 
         button(() -> gamepad1.square)
-                .whenPressed(Actions::intakeTransferAction)
+                .whenPressed(() ->
+                        BallyActions.setMode(CarouselMode.INTAKE)
+                                .also(simply(() -> IntakeConstants.intakeActionStop = false))
+                                .then(Actions.intakeTransferAction()))
                 .create().schedule();
+
+        button(() -> gamepad1.dpad_down).whenPressed(() ->
+                        simply(() -> IntakeConstants.intakeActionStop = true)
+                                .also(IntakeActions.chew())
+                                .also(BallyActions.setTarget(BallyConstants.slotTwo))
+                                .also(BallyActions.setTransfer(0))
+                                .also(YuriActions.setVelocity(0))
+                                .also(YuriActions.setHood(HoodPos.CLOSED)))
+                .create().schedule();
+
+        button(() -> gamepad1.dpad_left).whenPressed(() -> simply(() -> yuriach().offset --));
+
+        button(() -> gamepad1.dpad_right).whenPressed(() -> simply(() -> yuriach().offset ++));
     }
 
     @Override

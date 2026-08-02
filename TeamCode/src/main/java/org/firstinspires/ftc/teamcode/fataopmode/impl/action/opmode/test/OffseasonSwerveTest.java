@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp
-@Configurable
+//@TeleOp
+//@Configurable
 public class OffseasonSwerveTest extends LinearOpMode {
     public static double motorPower = 0.0, servoPos = 0.5;
 

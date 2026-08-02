@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.enums;
 
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import org.firstinspires.ftc.teamcode.fataopmode.api.action.Action;
+
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.simply;
 
 public enum BallySlots {
     ZERO,
@@ -22,22 +25,22 @@ public enum BallySlots {
 
 
     public Action sensorUpdate() {
-        return Action.empty();
-//        return simply(() -> {
-//            NormalizedRGBA color = snesor.getNormalizedColors();
-//            if (color.red == 0) return;
-//            if (color.blue > 0.08 && color.green / color.red > 1.8 && color.alpha < 0.85) {
-//
-//                green = true;
-//                purple = false;
-//            } else if (color.blue > 0.08 && color.green / color.red <= 1.8 && color.alpha < 0.85) {
-//                green = false;
-//                purple = true;
-//            }
-//            else green = purple = false;
-//
-//
-//        });
+//        return Action.empty();
+        return simply(() -> {
+            NormalizedRGBA color = snesor.getNormalizedColors();
+            if (color.red == 0) return;
+            if (color.blue > 0.08 && color.green / color.red > 1.8 && color.alpha < 0.85) {
+
+                green = true;
+                purple = false;
+            } else if (color.blue > 0.08 && color.green / color.red <= 1.8 && color.alpha < 0.85) {
+                green = false;
+                purple = true;
+            }
+            else green = purple = false;
+
+
+        });
     }
 
     public float sensorGreen() {

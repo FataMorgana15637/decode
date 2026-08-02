@@ -10,13 +10,17 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
 import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.AllianceColor;
 import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.FataOpMode;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.action.Actions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.action.autoAction.AutoActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.action.BallyActions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.enums.CarouselMode;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.IntakeConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.action.IntakeActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.actions.LamlamActions;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.HoodPos;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriConstants;
+import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriMode;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions.YuriActions;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.*;
@@ -24,6 +28,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballyc
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.DriveSubsystem.drive;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.action.DriveActions.follow;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.vision.Lamlam.lamlam;
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubsystem.yuri;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachSubsystem.yuriach;
 
 @Configurable
@@ -49,26 +54,27 @@ public class RedSpaghepti extends FataOpMode {
 
     @Override
     protected void onGoGoGo() {
+        YuriActions.setMode(YuriMode.AUTO);
         FataMain.setAllianceColor(AllianceColor.RED);
         lamlam().changePipeline(0);
         drive().setPose(new Pose(30.9,135.4,Math.toRadians(-90)).mirror());//(19, 121, Math.toRadians(143)));
         paths = new Paths(drive().secretAutoFunk());
         yuriach().resetImu();
         bally().resetEncoder();
+        YuriActions.setVelocity(YuriConstants.constantVelocity);
         yuriach().lookForGoal = true;
 
-        follow(paths.getPattern)
-                .then(simply(() -> {
-                    lamlam().changePipeline(0);
-                    yuriach().lookForGoal = false;
-                }))
-                .waitUntil(() -> !drive().isFollowing())
-                .then(delay(500))
-                .then(await(() -> lamlam().see()).timeout(1000))
-                .then(lazy(() -> simply(() -> bally().setFildPattern(lamlam().getFieldArray()))))
-                .then(LamlamActions.ChangePipeline(5))
+//        follow(paths.getPattern)
+//                .then(simply(() -> {
+//                    lamlam().changePipeline(0);
+//                    yuriach().lookForGoal = false;
+//                }))
+//                .waitUntil(() -> !drive().isFollowing())
+//                .then(delay(200))
+//                .then(lazy(() -> simply(() -> bally().setFildPattern(lamlam().getFieldArray()))))
+//                .then(LamlamActions.ChangePipeline(5))
 
-                .then(follow(paths.firstShoot))
+                follow(paths.firstShoot)
                 .then(simply(() -> {
                     LamlamActions.ChangePipeline(5);
                     yuriach().lookForGoal = true;
@@ -76,35 +82,65 @@ public class RedSpaghepti extends FataOpMode {
                 .then(IntakeActions.constansSpeed()
                         .then(YuriActions.setVelocity(YuriConstants.constantVelocity)))
                 .waitUntil(() -> !drive().isFollowing())
-                .then(lazy(() -> AutoActions.yuri(new  boolean[] {true, false, false})))//new boolean[] {false ,true ,false})))
+//                .also(BallyActions.setTransfer(-0.3))
+//                .then(lazy(() -> AutoActions.yuri(new  boolean[] {true, false, false})))//new boolean[] {false ,true ,false})))
+                .then(lazy( () -> simply(() -> IntakeConstants.intakeActionStop = true)
+                                .then(IntakeActions.constansSpeed())
+                                .then(YuriActions.setMode(YuriMode.MANUEL))
+                                .then(BallyActions.setMode(CarouselMode.SHOOT))
+                                .then(YuriActions.setVelocity(1517))
+                                .then(YuriActions.setHood(HoodPos.AUTO))
+                                .then(Actions.yuriTransferAction())
+                                .then(YuriActions.setMode(YuriMode.AUTO))
+//                                .then(BallyActions.setTransfer(-0.3))
+//                                .then(YuriActions.setVelocity(yuri().getCalcVelocity()))
+//                                .also(YuriActions.setHood(HoodPos.AUTO))
+//                                .then(delay(150))
 
+//                                .then(Actions.yuriTransferAction(new boolean[] {true, false, false}))
+                ))
                 .then(simply(() -> IntakeConstants.intakeActionStop = false))
                 .then(follow(paths.Intake1))
                 .then(BallyActions.setTarget(BallyConstants.slotZero))
                 .waitUntil(() -> bally().isAlmostInPosition(20))
                 .then(YuriActions.setVelocity(0))
                 .waitUntil(() -> !drive().isFollowing())
-                .then(follow(paths.ga, 0.45))
+                .then(follow(paths.ga, 0.4))
                 .then(AutoActions.intake().timeout(3700))
 
                 .then(simply(() -> IntakeConstants.intakeActionStop = true))
                 .then(follow(paths.secShoot))
                 .then(YuriActions.setVelocity(YuriConstants.constantVelocity))
+//                        .also(IntakeActions.spit())
                 .waitUntil(() -> !drive().isFollowing())
-                .then(lazy(() -> AutoActions.yuri(new boolean[] {false,false, true})))//new boolean[] {false, false, true})))
-
+//                .then(BallyActions.setTransfer(-0.3))
+//                .then(lazy(() -> AutoActions.yuri(new boolean[] {false, false, true}))).schedule();//new boolean[] {false, false, true})))
+                .then(lazy( () -> simply(() -> IntakeConstants.intakeActionStop = true)
+                                .then(IntakeActions.constansSpeed())
+                                .then(BallyActions.setMode(CarouselMode.SHOOT))
+                                .then(Actions.yuriTransferAction())
+//                                .then(BallyActions.setTransfer(-0.3))
+//                                .then(YuriActions.setVelocity(yuri().getCalcVelocity()))
+//                                .also(YuriActions.setHood(HoodPos.AUTO))
+//                                .then(delay(150))
+//                                .then(Actions.yuriTransferAction(new boolean[] {false, false, true}))
+                ))
                 .then(simply(() -> IntakeConstants.intakeActionStop = false))
                 .then(follow(paths.intake2))
                 .then(BallyActions.setTarget(BallyConstants.slotZero))
                 .waitUntil(() -> !drive().isFollowing() && bally().isAlmostInPosition(20))
-                .then(follow(paths.haha, 0.8))
+                .then(follow(paths.haha, 0.45))
                 .then(AutoActions.intake().timeout(3500))
 
                 .then(simply(() -> IntakeConstants.intakeActionStop = true))
                 .then(follow(paths.shoot3))
                 .then(YuriActions.setVelocity(YuriConstants.constantVelocity))
                 .waitUntil(() -> !drive().isFollowing())
-                .then(lazy(() -> AutoActions.yuri(new boolean[] {false, true, false})))// new boolean[] {false, true, false})))
+                .then(lazy(() -> simply(() -> IntakeConstants.intakeActionStop = true)
+                        .then(IntakeActions.constansSpeed())
+                        .then(BallyActions.setMode(CarouselMode.SHOOT))
+                        .then(Actions.yuriTransferAction())))
+//                .then(lazy(() -> AutoActions.yuri(new boolean[] {false, true, false})))// new boolean[] {false, true, false})))
                 .schedule();
     }
 
@@ -112,11 +148,15 @@ public class RedSpaghepti extends FataOpMode {
     protected void onPlayLoop() {
         super.onPlayLoop();
         FataMain.drawCurrent();
+        FataMain.getTelemetry().update();
 //        FataMain.gi4gg+retTelemetry().addData("is besy", drive().isFollowing());
 //        FataMain.getTelemetry().addData("cordenetSystem", drive().getPose().getCoordinateSystem());
     }
 
     public static class Paths {
+        private double velTolerence = 25;
+        private double headingTolerence = 8.5;
+        private double tVeltolerence = 0.89;
         public PathChain getPattern;
         public PathChain firstShoot;
         public PathChain Intake1;
@@ -131,8 +171,8 @@ public class RedSpaghepti extends FataOpMode {
         public Pose firtYuri = new Pose(52, 100).mirror();
         public Pose firtIntake = new Pose(43, 86).mirror();
         public Pose gaa = new Pose(16, 84).mirror();
-        public Pose secYuri = new Pose(52,78).mirror();
-        public Pose secIntake = new Pose(45, 61).mirror();
+        public Pose secYuri = new Pose(55,79.5).mirror();
+        public Pose secIntake = new Pose(45, 65).mirror();
         public Pose secIntakeControlPos = new Pose(51, 60).mirror();
         public Pose hahaPos = new Pose(9, 61).mirror();
         public Pose thirdYuri = new Pose(55, 110).mirror();
@@ -143,51 +183,49 @@ public class RedSpaghepti extends FataOpMode {
                             new BezierLine(
                                     startPose,
                                     obiliskPos
-                            )).setConstantHeadingInterpolation(Math.toRadians(-90))
-                    .build();
+                            )).setConstantHeadingInterpolation(Math.toRadians(-90)).setVelocityConstraint(velTolerence).build();
 
             firstShoot = follower.pathBuilder().addPath(
                             new BezierLine(
-                                    obiliskPos,
+                                    startPose,
                                     firtYuri
-                            )).setConstantHeadingInterpolation(Math.toRadians(-90))
-                    .build();
+                            )).setConstantHeadingInterpolation(Math.toRadians(-90)).setVelocityConstraint(velTolerence)
+                    .setTValueConstraint(tVeltolerence).build();
 
             Intake1 = follower.pathBuilder().addPath(
                             new BezierLine(
                                     firtYuri,
                                     firtIntake
-                            )).setLinearHeadingInterpolation(Math.toRadians(-90), Math.toRadians(0))
+                            )).setLinearHeadingInterpolation(Math.toRadians(-90), Math.toRadians(-7)).setVelocityConstraint(velTolerence)
+                    .setHeadingConstraint(Math.toDegrees(headingTolerence)).setTValueConstraint(tVeltolerence)
                     .build();
 
             ga = follower.pathBuilder().addPath(
                             new BezierLine(
                                     firtIntake,
                                     gaa
-                            )).setConstantHeadingInterpolation(Math.toRadians(0))
-                    .build();
+                            )).setConstantHeadingInterpolation(Math.toRadians(-7)).setVelocityConstraint(velTolerence)
+                    .setTValueConstraint(tVeltolerence).build();
 
             secShoot = follower.pathBuilder().addPath(
                             new BezierLine(
                                     gaa,
                                     secYuri
-                            )).setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(-90))
-                    .build();
+                            )).setLinearHeadingInterpolation(Math.toRadians(-7), Math.toRadians(-90)).build();
 
             intake2 = follower.pathBuilder().addPath(
                             new BezierCurve(
                                     secYuri,
                                     secIntakeControlPos,
                                     secIntake
-                            )).setLinearHeadingInterpolation(Math.toRadians(-90) ,Math.toRadians(0))
-                    .build();
+                            )).setLinearHeadingInterpolation(Math.toRadians(-90) ,Math.toRadians(0)).setVelocityConstraint(velTolerence)
+                    .setHeadingConstraint(Math.toDegrees(headingTolerence)).setTValueConstraint(tVeltolerence).build();
 
             haha = follower.pathBuilder().addPath(
                             new BezierLine(
                                     secIntake,
                                     hahaPos
-                            )).setConstantHeadingInterpolation(Math.toRadians(0))
-                    .build();
+                            )).setConstantHeadingInterpolation(Math.toRadians(0)).setVelocityConstraint(velTolerence).build();
 
 
 
@@ -196,7 +234,7 @@ public class RedSpaghepti extends FataOpMode {
                                     hahaPos,
                                     thirdYuriControlPos,
                                     thirdYuri
-                            )).setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(-90))
+                            )).setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(-90)).setVelocityConstraint(velTolerence)
                     .build();
         }
     }

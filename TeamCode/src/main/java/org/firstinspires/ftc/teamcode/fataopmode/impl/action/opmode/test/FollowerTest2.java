@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@TeleOp
+//@TeleOp
 public class FollowerTest2 extends LinearOpMode {
     public static double DISTANCE = 40;
     private boolean forward = true;

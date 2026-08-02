@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.api.opmode.FataOpMode;
 
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
 
-@TeleOp
+//@TeleOp
 public class resetEncoder extends FataOpMode {
     @Override
     protected void onGoGoGo() {

@@ -6,7 +6,7 @@ import com.bylazar.configurables.annotations.Configurable;
 public class YuriConstants {
     //hood
     public static double hoodClosed = 0.2;
-    public static double AhoodNear = 0.3;
+    public static double AhoodNear = 0.32;
     public static double AhoodFar = 0.35;
     public static double hoodSee = 0.3;
     public static double hoodAuto = 0.3;
@@ -19,9 +19,14 @@ public class YuriConstants {
     public static double hoodMaxInDeg = 78.94;//11.06;
 
     //motors
-    public static double bigP = 0.0029, bigI = 0, bigD = 0, bigF = 0.000455, BigTolerance = 20;
-    public static double lilP = 0.000000065, lilI = 0, lilD = 0.0, lilF = 0.00039, lilTolerance = 20;
-    public static double constantVelocity = 1300,
+    public static double bigP = 0.0025, bigI = 0, bigD = 0, bigF = 0.00035, BigTolerance = 20;
+    public static double lilP = 0.00000005, lilI = 0, lilD = 0.0, lilF = 0.00036 , lilTolerance = 20;
+
+
+    public static double farBigP = 0.0035, farBigI = 0, farBigD = 0, farBigF = 0.0004, farBigTolerance = 20;
+    public static double farLilP = 0.0000001, farLilI = 0, farLilD = 0.0, farLilF = 0.0003825 , farLilTolerance = 20;
+
+    public static double constantVelocity = 1450,
             AnearVelocity = 1750,
             AfarVelocity = 2070,
             autoVelocity = 1700,
@@ -39,8 +44,8 @@ public class YuriConstants {
     public static double SCORE_ANGLE =  Math.toRadians(-30);
     public static double BtestVelocity = 0.0;
     public static double BhoodTest = 0.0;
-    public static double farMinDist = 120.6;
-    public static double farMaxDist = 153.6;
+    public static double farMinDist = 125.1;
+    public static double farMaxDist = 159.9;
     public static double nearMinDist = 41.1;
     public static double nearMaxDist = 99.9;
 

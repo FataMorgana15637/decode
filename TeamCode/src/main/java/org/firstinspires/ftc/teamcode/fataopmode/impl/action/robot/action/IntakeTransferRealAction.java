@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.action;
 
 import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
+import org.firstinspires.ftc.teamcode.fataopmode.FataMain;
+import org.firstinspires.ftc.teamcode.fataopmode.api.action.Action;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.list.SequentialActionListRunner;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.LED.action.BlinkyActions;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyConstants;
@@ -11,8 +13,7 @@ import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.intake.action
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriConstants;
 import org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.actions.YuriActions;
 
-import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.delay;
-import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.repeatUntil;
+import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.action.ActionFactory.*;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.ballycarousel.BallyCarouselSubsystem.bally;
 
 public class IntakeTransferRealAction extends SequentialActionListRunner {
@@ -26,7 +27,6 @@ public class IntakeTransferRealAction extends SequentialActionListRunner {
                         .then(
                                 repeatUntil(() -> bally().getEmptyCell() == -1,
                                         IntakeActions.inhale()
-
 //                                                .then(BallyActions.updateAllSensors())
 //                                                .then(observe(() -> bally().currentInOne != null,
 //                                                        () -> BlinkyActions.ballColor(bally().currentInOne.getColor()),
@@ -34,9 +34,10 @@ public class IntakeTransferRealAction extends SequentialActionListRunner {
                                                 .waitUntil(() -> bally().isSeeing())
                                                 .then(delay(25))
                                                 .then(BallyActions.emptyCell())
-                        ))
-                        .stopWhen(() -> IntakeConstants.intakeActionStop)
-                        .then(BallyActions.setTarget(BallyConstants.slotZero))
+                                ))
+                        .then(simply(() -> FataMain.getGamepad1().rumble(1  , 1, 20)))
+                .stopWhen(() -> IntakeConstants.intakeActionStop)
+                    .then(BallyActions.setTarget(BallyConstants.slotZero))
                         .waitUntil(() -> bally().isAlmostInPosition(20))
 //                        .then(BallyActions.updateAllSensors())
                         .then(

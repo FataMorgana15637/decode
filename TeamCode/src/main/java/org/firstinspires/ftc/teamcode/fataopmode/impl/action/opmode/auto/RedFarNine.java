@@ -24,7 +24,7 @@ import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.drive.
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuri.YuriSubsystem.yuri;
 import static org.firstinspires.ftc.teamcode.fataopmode.impl.action.robot.yuriach.YuriachSubsystem.yuriach;
 
-@Autonomous(name = "RedFarNine" , group = "auto")
+//@Autonomous(name = "RedFarNine" , group = "auto")
 public class RedFarNine extends FataOpMode {
     private Paths paths;
     @Override

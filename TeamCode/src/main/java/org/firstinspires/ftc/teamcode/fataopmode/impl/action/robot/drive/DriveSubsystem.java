@@ -24,7 +24,7 @@ public class DriveSubsystem implements Subsystem {
     private static final DriveSubsystem driveSubsystem = new DriveSubsystem();
     private DriveSubsystem() {}
 
-    private boolean isEnabled = false;
+    private boolean isEnabled = true;
     private volatile boolean auto = true;
 
     public static DriveSubsystem drive() {
@@ -95,9 +95,9 @@ public class DriveSubsystem implements Subsystem {
             loopTime = loopTimeThread;
         });
         FataMain.getTelemetry().addData("pose", pose);
-        FataMain.getTelemetry().addData("loopTime", loopTime);
-        FataMain.getTelemetry().addData("getHeadingDeg", Math.toDegrees(pose.getHeading()));
-        FataMain.getTelemetry().addData("getHeadingRads", pose.getHeading());
+//        FataMain.getTelemetry().addData("loopTime", loopTime);
+//        FataMain.getTelemetry().addData("getHeadingDeg", Math.toDegrees(pose.getHeading()));
+//        FataMain.getTelemetry().addData("getHeadingRads", pose.getHeading());
     }
 
     public synchronized void doSyncFollower(Consumer<Follower> consumer){

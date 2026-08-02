@@ -10,15 +10,15 @@ public class BallyConstants {
     public static double bigTolorance = 5, lilTolorance = 5;
 
     public static double slotZero = -95; //77;
-    public static double slotOne = -220; //202;
+    public static double slotOne = -218; //202;
     public static double slotTwo = -330; //316;
     public static double yuriSlotZero = 0; //10;
     public static double yuriSlotOne = -125; //
-    public static double yuriSlotTwo = -242; // 226
+    public static double yuriSlotTwo = -250; // 226
     public static double slotZeroINone = -220;
     public static double slotOneINone = -330;
     public static double slotTwoINone = -95;
-    public static double transferPosZero = -54 ,transferPosOne = -168 , transferPosTwo = -280;
+    public static double transferPosZero = -85 ,transferPosOne = -208 , transferPosTwo = -320;
     public static double drumStartTransferPos = 0;
     public static double transferSpeed = 0.7;
     public static double transferTransferSpeed = 1;
@@ -40,6 +40,7 @@ public class BallyConstants {
     public static int waitForSensor = 250;
     public static double autoSpeed = 0.6;
 
-    public static double shooterError = 20;
+    public static double shooterError = 35;
+    public static double accurateSHooterError = 5;
     public static double intakeTolarence = 35;
 }
